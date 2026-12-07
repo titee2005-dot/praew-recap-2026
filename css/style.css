@@ -62,31 +62,27 @@
 }
 
 html {
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
   background-color: var(--base-bg);
   color: var(--text-light);
   font-family: var(--font-body);
-  scroll-behavior: smooth;
-  /* ใช้ clip แทน hidden เพื่อไม่ให้ position: sticky พัง และกัน horizontal scroll */
-  overflow-x: clip;
-}
-
-/* บนมือถือ: ใช้ scroll-snap แนวตั้งระดับ station ให้ปัดต่อเป็นหน้าๆ ได้ลื่น */
-@media (max-width: 1023px), (pointer: coarse) {
-  html {
-    scroll-snap-type: y proximity;
-  }
+  /* รถไฟเฟรมเดียวเต็มจอ: ล็อกหน้าไม่ให้เลื่อนลง ให้ภาพและสถานีต่อกันด้วย transition */
+  overflow: hidden;
 }
 
 body {
   margin: 0;
   padding: 0;
-  min-height: 100svh;
-  min-height: 100dvh;
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
   background-color: var(--base-bg);
   color: var(--text-light);
   font-family: var(--font-body);
   line-height: 1.65;
-  overflow-x: clip;
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -126,12 +122,37 @@ body {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 22% 24%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 52%),
-    radial-gradient(circle at 80% 76%, color-mix(in srgb, var(--bg-mid) 68%, transparent), transparent 58%),
+    radial-gradient(circle at 22% 24%, color-mix(in srgb, var(--accent) 48%, transparent), transparent 52%),
+    radial-gradient(circle at 80% 76%, color-mix(in srgb, var(--bg-mid) 72%, transparent), transparent 58%),
     linear-gradient(165deg, var(--base-bg) 0%, var(--base-bg-deep) 100%);
-  filter: blur(60px) saturate(1.25);
-  opacity: 0.72;
+  filter: blur(60px) saturate(1.3);
+  opacity: 0.78;
   transition: background 0.6s ease, opacity 0.6s ease;
+}
+
+/* ละอองโบเก้ แสงไฟ และกลีบดอกไม้ลอยละมุนแบบเรียลไทม์ทั้งขบวน */
+.ambient-particles-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 44;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.78;
+}
+
+/* กรอบบรรยากาศตู้รถไฟยามเย็น (แสงโคมไฟเพดานอุ่นๆ + ขอบทองบางๆ + ขอบมืดชวนโฟกัสกลางจอ) */
+.train-cabin-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 43;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 64% 18% at 50% 0%, rgba(255, 224, 168, 0.14), transparent 72%),
+    radial-gradient(ellipse 80% 20% at 50% 100%, rgba(10, 9, 24, 0.52), transparent 72%),
+    radial-gradient(circle at 50% 48%, transparent 56%, rgba(8, 7, 20, 0.42) 100%);
+  box-shadow: inset 0 1px 0 rgba(248, 207, 134, 0.18), inset 0 -1px 0 rgba(248, 207, 134, 0.14);
 }
 
 .film-grain {
@@ -142,6 +163,104 @@ body {
   opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
   mix-blend-mode: overlay;
+}
+
+/* ============================================================================
+   เลเยอร์ Transition รถไฟวิ่งผ่านระหว่างฉาก (เส้นแสงแนวนอน + ป้ายชื่อสถานีถัดไป)
+   ============================================================================ */
+.train-transition-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.train-transition-wipe .wipe-streaks {
+  position: absolute;
+  inset: 0;
+}
+
+.train-transition-wipe .wipe-streaks span {
+  position: absolute;
+  left: -40%;
+  width: 65%;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgba(248, 207, 134, 0.85), rgba(255, 255, 255, 0.65), transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.train-transition-wipe .wipe-streaks span:nth-child(1) { top: 22%; }
+.train-transition-wipe .wipe-streaks span:nth-child(2) { top: 43%; height: 3px; width: 78%; }
+.train-transition-wipe .wipe-streaks span:nth-child(3) { top: 65%; }
+.train-transition-wipe .wipe-streaks span:nth-child(4) { top: 82%; height: 2.5px; }
+
+.train-transition-wipe.sweep-next {
+  animation: wipeFade 0.68s ease-out forwards;
+}
+
+.train-transition-wipe.sweep-next .wipe-streaks span {
+  animation: streakSweepNext 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.train-transition-wipe.sweep-prev {
+  animation: wipeFade 0.68s ease-out forwards;
+}
+
+.train-transition-wipe.sweep-prev .wipe-streaks span {
+  animation: streakSweepPrev 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.train-transition-wipe .wipe-streaks span:nth-child(2) { animation-delay: 0.04s; }
+.train-transition-wipe .wipe-streaks span:nth-child(3) { animation-delay: 0.08s; }
+.train-transition-wipe .wipe-streaks span:nth-child(4) { animation-delay: 0.02s; }
+
+@keyframes wipeFade {
+  0%   { opacity: 0; }
+  22%  { opacity: 1; }
+  78%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes streakSweepNext {
+  0%   { transform: translate3d(175%, 0, 0); opacity: 0; }
+  25%  { opacity: 0.72; }
+  100% { transform: translate3d(-110%, 0, 0); opacity: 0; }
+}
+
+@keyframes streakSweepPrev {
+  0%   { transform: translate3d(-110%, 0, 0); opacity: 0; }
+  25%  { opacity: 0.72; }
+  100% { transform: translate3d(175%, 0, 0); opacity: 0; }
+}
+
+.wipe-station-pill {
+  position: relative;
+  z-index: 2;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(14, 13, 30, 0.84);
+  border: 1px solid color-mix(in srgb, var(--accent) 68%, rgba(248, 207, 134, 0.6));
+  color: var(--warm-gold);
+  font-family: var(--font-head);
+  font-size: clamp(13px, 2.4vw, 17px);
+  font-weight: 700;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 0.22s ease, transform 0.28s ease;
+}
+
+.wipe-station-pill.show {
+  opacity: 1;
+  transform: scale(1);
 }
 
 /* ============================================================================
@@ -205,15 +324,22 @@ body {
 .hud-controls {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .hud-controls {
+    gap: 6px;
+  }
 }
 
 .hud-btn {
   appearance: none;
+  text-decoration: none;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 9px;
   border-radius: 999px;
   border: 1px solid rgba(255, 244, 224, 0.24);
   background: rgba(16, 15, 34, 0.64);
@@ -223,12 +349,52 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
   font-family: var(--font-body);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.16s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+@media (max-width: 639px) {
+  .top-hud {
+    padding: calc(8px + var(--sat)) max(8px, var(--sar)) 8px max(8px, var(--sal));
+  }
+  .hud-station-now {
+    display: none;
+  }
+  .hud-badge {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  #adminStudioBtn,
+  #autoScrollBtn {
+    width: 44px;
+    padding: 0;
+  }
+  #ticketBookBtn {
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 379px) {
+  .hud-controls {
+    gap: 3px;
+  }
+  #ticketBookBtn svg {
+    display: none;
+  }
+  #ticketBookBtn {
+    padding: 0 7px;
+  }
+}
+
+@media (min-width: 640px) {
+  .hud-btn {
+    padding: 0 12px;
+    gap: 7px;
+  }
 }
 
 .hud-btn:hover {
@@ -292,22 +458,72 @@ body {
 }
 
 /* ============================================================================
-   แถบรางรถไฟความคืบหน้าด้านล่าง (Railway Progress Line + ไอคอนรถไฟวิ่งตาม)
+   แถบควบคุมขบวนรถไฟด้านล่าง (เฟรมเดียวทั้งมือถือและคอม: ย้อนกลับ / ราง+จุดสถานี / ถัดไป)
    ============================================================================ */
 .railway-progress {
   position: fixed;
   left: 50%;
   bottom: calc(10px + var(--sab));
   transform: translateX(-50%);
-  z-index: 80;
-  width: min(920px, calc(100vw - 20px));
-  padding: 8px 14px 10px;
+  z-index: 82;
+  width: min(860px, calc(100vw - 16px));
+  padding: 6px 8px;
   border-radius: 18px;
-  background: rgba(16, 15, 34, 0.82);
+  background: rgba(14, 13, 30, 0.84);
   border: 1px solid rgba(255, 240, 218, 0.2);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rail-step-btn {
+  appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 240, 218, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.rail-step-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rail-step-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 28%, rgba(20, 19, 38, 0.9));
+  border-color: var(--warm-gold);
+  color: var(--warm-gold);
+}
+
+.rail-step-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.rail-step-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+.rail-center-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 4px;
 }
 
 .rail-meta-row {
@@ -315,8 +531,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 7px;
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .rail-current-indicator {
@@ -328,16 +543,17 @@ body {
   text-overflow: ellipsis;
 }
 
-.rail-mode-hint {
+.rail-progress-pct {
   font-family: var(--font-mono);
   font-size: 10.5px;
+  font-weight: 700;
   color: var(--text-dim);
   white-space: nowrap;
 }
 
 .rail-track-wrap {
   position: relative;
-  height: 28px;
+  height: 24px;
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -345,49 +561,50 @@ body {
 
 .rail-track-base {
   position: absolute;
-  left: 8px;
-  right: 8px;
-  height: 4px;
+  left: 6px;
+  right: 6px;
+  height: 3.5px;
   border-radius: 99px;
-  background: rgba(255, 246, 232, 0.16);
+  background: rgba(255, 246, 232, 0.18);
 }
 
 .rail-track-fill {
   position: absolute;
-  left: 8px;
-  right: 8px;
-  height: 4px;
+  left: 6px;
+  right: 6px;
+  height: 3.5px;
   border-radius: 99px;
   background: linear-gradient(90deg, var(--warm-gold), var(--accent));
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;
-  transition: background 0.6s ease;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.6s ease;
 }
 
 .rail-train-marker {
   position: absolute;
-  left: 8px;
+  left: 6px;
   top: 50%;
-  width: 26px;
-  height: 26px;
-  margin-left: -13px;
-  margin-top: -13px;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
   border-radius: 50%;
   background: var(--warm-gold);
   color: #1c130e;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 85%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 85%, transparent);
   pointer-events: none;
   will-change: transform;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 3;
 }
 
 .rail-train-marker svg {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
 }
 
 .rail-stops {
@@ -397,7 +614,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px;
+  padding: 0 2px;
 }
 
 .rail-stop-dot {
@@ -407,7 +624,7 @@ body {
   padding: 0;
   flex: 1;
   min-width: 0;
-  min-height: 28px;
+  min-height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -417,35 +634,40 @@ body {
 
 .rail-stop-dot::before {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: 5.5px;
+  height: 5.5px;
   border-radius: 50%;
-  background: rgba(255, 245, 230, 0.38);
+  background: rgba(255, 245, 230, 0.36);
   transition: transform 0.2s ease, background-color 0.3s ease;
+}
+
+.rail-stop-dot.passed::before {
+  background: color-mix(in srgb, var(--warm-gold) 72%, #ffffff);
 }
 
 .rail-stop-dot.active::before,
 .rail-stop-dot:hover::before {
-  transform: scale(1.65);
+  transform: scale(1.7);
   background: var(--warm-gold);
 }
 
+/* ทูลทิปลอยด้านบนแถบรางทั้งแถบเสมอ จะได้ไม่ทับชื่อสถานีและไม่ตกขอบล่าง */
 .rail-stop-dot .dot-tip {
   position: absolute;
-  bottom: 54px;
+  bottom: calc(100% + 26px);
   left: 50%;
   transform: translateX(-50%) translateY(4px);
   padding: 4px 9px;
   border-radius: 7px;
   background: rgba(14, 13, 30, 0.96);
-  border: 1px solid rgba(248, 207, 134, 0.42);
+  border: 1px solid rgba(248, 207, 134, 0.45);
   color: var(--text-light);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  z-index: 12;
+  z-index: 14;
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
@@ -458,37 +680,96 @@ body {
 }
 
 /* ============================================================================
-   โครงสร้าง Section ทั่วไป + Typography ใหญ่กล้า + Mask Reveal
+   เวทีรถไฟเฟรมเดียว (100dvh) + ฉากซ้อนกันพร้อม Transition ทิศทางซ้าย/ขวา
    ============================================================================ */
-.journey-main {
-  position: relative;
+.journey-main,
+.train-cinema-frame {
+  position: fixed;
+  inset: 0;
   z-index: 2;
   width: 100%;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--base-bg);
+}
+
+/* ทุกฉาก (ทั้ง .story-section และ .story-scene) อยู่ในเฟรมเดียวกันหมด */
+.train-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.56s ease,
+    visibility 0.56s ease;
+  will-change: transform, opacity;
+  z-index: 1;
+  --section-accent: var(--accent);
+}
+
+.train-scene.is-current {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  z-index: 3;
+}
+
+.train-scene.is-entering-next {
+  transition: none;
+  opacity: 0;
+  visibility: visible;
+  transform: translate3d(16%, 0, 0) scale(1.035);
+  z-index: 4;
+}
+
+.train-scene.is-entering-prev {
+  transition: none;
+  opacity: 0;
+  visibility: visible;
+  transform: translate3d(-16%, 0, 0) scale(1.035);
+  z-index: 4;
+}
+
+.train-scene.is-exiting-next {
+  opacity: 0;
+  visibility: visible;
+  pointer-events: none;
+  transform: translate3d(-14%, 0, 0) scale(0.96);
+  z-index: 2;
+}
+
+.train-scene.is-exiting-prev {
+  opacity: 0;
+  visibility: visible;
+  pointer-events: none;
+  transform: translate3d(14%, 0, 0) scale(0.96);
+  z-index: 2;
 }
 
 .story-section {
-  position: relative;
-  width: 100%;
-  min-height: 100svh;
-  min-height: 100dvh;
-  padding: calc(76px + var(--sat)) max(18px, var(--sar)) calc(98px + var(--sab)) max(18px, var(--sal));
+  padding: calc(64px + var(--sat)) max(14px, var(--sar)) calc(82px + var(--sab)) max(14px, var(--sal));
   display: flex;
   flex-direction: column;
   justify-content: center;
-  overflow: clip;
-  scroll-snap-align: start;
-  --section-accent: var(--accent);
 }
 
 @media (min-width: 640px) {
   .story-section {
-    padding: calc(84px + var(--sat)) 32px calc(104px + var(--sab));
+    padding: calc(68px + var(--sat)) 28px calc(86px + var(--sab));
   }
 }
 
 @media (min-width: 1024px) {
   .story-section {
-    padding: calc(88px + var(--sat)) 48px calc(108px + var(--sab));
+    padding: calc(70px + var(--sat)) 44px calc(88px + var(--sab));
   }
 }
 
@@ -496,8 +777,15 @@ body {
   position: relative;
   z-index: 4;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1240px;
+  max-height: 100%;
   margin: 0 auto;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.section-container::-webkit-scrollbar {
+  display: none;
 }
 
 /* ป้ายภาษาอังกฤษตัวเล็กสไตล์โมโนสถานีรถไฟ */
@@ -751,16 +1039,19 @@ body {
 .ticket-card {
   position: relative;
   background:
-    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
-    linear-gradient(180deg, var(--ticket-cream) 0%, var(--ticket-cream-2) 100%);
+    radial-gradient(circle at 96% 4%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 54%),
+    radial-gradient(circle at 6% 96%, rgba(248, 207, 134, 0.22), transparent 48%),
+    linear-gradient(168deg, rgba(254, 249, 238, 0.96) 0%, rgba(244, 230, 205, 0.94) 100%);
   color: var(--ticket-ink);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-radius: 18px;
   padding: 18px 20px 15px;
+  border: 1px solid rgba(248, 207, 134, 0.55);
   box-shadow:
-    0 20px 50px rgba(6, 6, 18, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.55) inset;
+    0 24px 56px rgba(5, 5, 16, 0.56),
+    0 0 0 1px rgba(255, 255, 255, 0.68) inset,
+    0 1px 18px color-mix(in srgb, var(--accent) 24%, transparent);
   overflow: hidden;
 }
 
@@ -862,8 +1153,47 @@ body {
    S1 ออกเดินทาง, S2 ป้าย Split-Flap, S3 แผนที่เส้นทาง 12 สถานี (Widescreen)
    ============================================================================ */
 .departure-section {
-  background: linear-gradient(180deg, rgba(20, 19, 38, 0.92), rgba(44, 28, 56, 0.84));
+  background:
+    radial-gradient(circle at 50% 24%, rgba(245, 158, 86, 0.24), transparent 52%),
+    radial-gradient(circle at 18% 82%, rgba(227, 109, 139, 0.26), transparent 54%),
+    radial-gradient(circle at 86% 70%, rgba(114, 92, 198, 0.22), transparent 52%),
+    linear-gradient(175deg, #100f24 0%, #26173a 56%, #452446 100%);
   text-align: center;
+}
+
+#board {
+  background:
+    radial-gradient(circle at 82% 16%, rgba(248, 207, 134, 0.22), transparent 46%),
+    radial-gradient(circle at 16% 84%, rgba(232, 139, 90, 0.18), transparent 52%),
+    linear-gradient(168deg, #0f1024 0%, #1d1838 52%, #2c1e3e 100%);
+}
+
+#route {
+  background:
+    radial-gradient(circle at 24% 26%, rgba(240, 156, 86, 0.24), transparent 50%),
+    radial-gradient(circle at 78% 76%, rgba(182, 125, 209, 0.22), transparent 54%),
+    linear-gradient(168deg, #101228 0%, #241b40 54%, #3c2444 100%);
+}
+
+#breakdown {
+  background:
+    radial-gradient(circle at 74% 28%, rgba(182, 125, 209, 0.26), transparent 48%),
+    radial-gradient(circle at 22% 76%, rgba(245, 158, 86, 0.2), transparent 52%),
+    linear-gradient(170deg, #101126 0%, #221a42 54%, #382348 100%);
+}
+
+#summary {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(245, 158, 86, 0.26), transparent 52%),
+    radial-gradient(circle at 18% 82%, rgba(212, 107, 130, 0.22), transparent 48%),
+    linear-gradient(172deg, #121126 0%, #2a1b3d 54%, #4f2b44 100%);
+}
+
+#fan-message {
+  background:
+    radial-gradient(circle at 26% 24%, rgba(227, 109, 139, 0.28), transparent 50%),
+    radial-gradient(circle at 80% 78%, rgba(248, 207, 134, 0.2), transparent 50%),
+    linear-gradient(170deg, #111126 0%, #2b1a3d 54%, #4e2846 100%);
 }
 
 .departure-lines {
@@ -1104,81 +1434,26 @@ body {
 }
 
 /* ============================================================================
-   12 สถานีรายเดือน — Scroll Choreography:
-   - มือถือ (<1024px หรือ touch): แนวตั้ง 1 หน้าจอเต็มต่อสถานี + scroll-snap
-   - คอม (≥1024px และ pointer: fine): ตู้รถไฟแนวนอน sticky + translate3d
+   SINGLE-FRAME CINEMA TRAIN STATIONS (100dvh เฟรมเดียว + ไหลเฟรมภาพต่อเนื่อง A/B/C/D/E/F)
    ============================================================================ */
-.stations-horizontal-track {
-  position: relative;
-  width: 100%;
-}
-
-.stations-sticky-viewport {
-  position: relative;
-  width: 100%;
-}
-
-.stations-rail-strip {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-@media (min-width: 1024px) and (pointer: fine) {
-  .stations-horizontal-track {
-    /* 12 สถานี = ความสูง 1200dvh เพื่อแปลงการเลื่อนแนวตั้งเป็นการเลื่อนแนวนอนโดยไม่ขโมย wheel */
-    height: calc(12 * 100dvh);
-  }
-
-  .stations-sticky-viewport {
-    position: sticky;
-    top: 0;
-    height: 100dvh;
-    width: 100%;
-    overflow: clip;
-  }
-
-  .stations-rail-strip {
-    flex-direction: row;
-    width: calc(12 * 100vw);
-    height: 100dvh;
-    will-change: transform;
-  }
-}
-
-.station-slide {
-  position: relative;
-  width: 100%;
-  min-height: 100svh;
-  min-height: 100dvh;
-  flex-shrink: 0;
-  padding: calc(74px + var(--sat)) max(16px, var(--sar)) calc(96px + var(--sab)) max(16px, var(--sal));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: clip;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  background: linear-gradient(165deg, var(--s-top, #141326) 0%, var(--s-mid, #2c1e3e) 58%, var(--s-bot, #6d3b46) 100%);
+.story-scene {
+  --p: 0;
   --accent: var(--s-accent, #f59e56);
 }
 
-@media (min-width: 640px) {
-  .station-slide {
-    padding: calc(80px + var(--sat)) 28px calc(102px + var(--sab));
-  }
+.scene-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(168deg, var(--s-top, #141326) 0%, var(--s-mid, #2c1e3e) 58%, var(--s-bot, #6d3b46) 100%);
+  isolation: isolate;
 }
 
-@media (min-width: 1024px) and (pointer: fine) {
-  .station-slide {
-    width: 100vw;
-    height: 100dvh;
-    min-height: 100dvh;
-    padding: calc(84px + var(--sat)) 48px calc(104px + var(--sab));
-  }
-}
-
-/* แสงฟุ้ง Ambient Glow หลังภาพของแต่ละสถานี (blur ~60px, saturate 1.4, scale 1.2, opacity 0.45) */
+/* แสงฟุ้ง Ambient Glow หลังภาพของแต่ละสถานี (blur ~56px, saturate 1.35, scale 1.18, opacity 0.45) */
 .station-ambient-glow {
   position: absolute;
   inset: -8%;
@@ -1189,47 +1464,587 @@ body {
     radial-gradient(circle at 22% 72%, color-mix(in srgb, var(--s-bot) 58%, transparent) 0%, transparent 54%);
   background-size: cover;
   background-position: center;
-  filter: blur(60px) saturate(1.4);
+  filter: blur(56px) saturate(1.35);
   transform: scale(1.18);
-  opacity: 0.46;
+  opacity: 0.45;
   transition: background-color 0.6s ease, opacity 0.6s ease;
 }
 
-.station-ambient-glow.has-photo {
-  background-blend-mode: soft-light;
-}
-
-/* เลย์เอาต์ภายในสถานี: ภาพนำ ตัวหนังสือตาม */
-.station-inner {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  max-width: 1320px;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  align-items: center;
+/* พื้นที่ภาพหลักของเวที (เต็มเฟรม หรือครึ่งขวาบนคอมเมื่อใช้เลย์เอาต์สองคอลัมน์) */
+.scene-visual-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
 }
 
 @media (min-width: 1024px) {
-  .station-inner {
-    grid-template-columns: 1.25fr 0.85fr;
-    gap: 40px;
-    align-items: center;
+  .story-scene.layout-split .scene-visual-shell {
+    left: 44%;
+    right: 40px;
+    top: calc(74px + var(--sat));
+    bottom: calc(92px + var(--sab));
+    border-radius: 28px;
+    box-shadow: 0 28px 70px rgba(4, 4, 16, 0.6);
   }
+}
 
-  /* สลับฝั่งซ้าย-ขวาบางสถานีให้จังหวะการเล่าเรื่องเหมือนนิตยสาร/ฉากหนัง */
-  .station-slide.layout-alt .station-inner {
-    grid-template-columns: 0.85fr 1.25fr;
-  }
+/* เลเยอร์ตกแต่งกรอบหน้าต่างรถไฟ (เปิดเฉพาะบางสถานีที่ตั้ง useWindowOverlay: true) */
+.scene-visual-shell.has-window-overlay {
+  inset: calc(68px + var(--sat)) 12px calc(86px + var(--sab)) 12px;
+  border-radius: 28px;
+  border: 2px solid rgba(248, 212, 152, 0.44);
+  box-shadow:
+    0 26px 64px rgba(4, 4, 16, 0.68),
+    0 0 0 6px rgba(18, 16, 36, 0.52),
+    0 0 0 7px rgba(248, 207, 134, 0.18),
+    inset 0 1px 0 rgba(255, 248, 232, 0.45),
+    inset 0 0 36px rgba(0, 0, 0, 0.44);
+}
 
-  .station-slide.layout-alt .station-media-col {
-    order: 2;
+@media (min-width: 1024px) {
+  .scene-visual-shell.has-window-overlay {
+    inset: calc(74px + var(--sat)) 40px calc(92px + var(--sab)) 40px;
+    border-radius: 32px;
   }
+  .story-scene.layout-split .scene-visual-shell.has-window-overlay {
+    left: 44%;
+    right: 40px;
+    top: calc(74px + var(--sat));
+    bottom: calc(92px + var(--sab));
+  }
+}
 
-  .station-slide.layout-alt .station-info-col {
-    order: 1;
+/* ชั้นภาพซ้อน 2–4 ใบในเวทีเดียว (ควบคุม transform / opacity / clip-path / blur ด้วย p ใน rAF) */
+.story-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: center center;
+}
+
+.story-frame.frame-active {
+  visibility: visible;
+  will-change: transform, opacity, clip-path;
+}
+
+.story-frame picture,
+.story-frame img,
+.story-frame video,
+.story-frame canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* เฟรม Placeholder สไตล์ภาพยนตร์ยามเย็น-กลางคืน (งานภาพประกอบ 12 ฤดูกาล + แสงฟุ้ง + ความลึกหลายชั้น) */
+.placeholder-plate {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background:
+    radial-gradient(circle at 72% 28%, color-mix(in srgb, var(--p-c2) 85%, #ffe6b0), transparent 52%),
+    radial-gradient(circle at 22% 76%, color-mix(in srgb, var(--p-c1) 80%, #090814), transparent 58%),
+    linear-gradient(164deg, var(--p-c1) 0%, color-mix(in srgb, var(--p-c1) 42%, var(--p-c2)) 52%, var(--p-c2) 100%);
+  overflow: hidden;
+}
+
+.placeholder-plate-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.96;
+  pointer-events: none;
+}
+
+.placeholder-plate-caption {
+  position: relative;
+  z-index: 3;
+  align-self: flex-end;
+  margin: 0 16px 16px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(12, 11, 26, 0.56);
+  border: 1px solid rgba(255, 240, 218, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: right;
+  max-width: min(320px, 82%);
+}
+
+@media (max-width: 1023px) {
+  .placeholder-plate-caption {
+    display: none;
   }
+}
+
+.placeholder-plate-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(14, 13, 30, 0.62);
+  border: 1px solid rgba(248, 207, 134, 0.34);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--warm-gold);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+
+/* แถบโหลดบางๆ สำหรับ Image Sequence / Video Scrub */
+.scrub-load-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 12;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.scrub-load-bar.loading {
+  opacity: 1;
+}
+
+.scrub-load-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--warm-gold);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* กราเดียนต์รองพื้นข้อความ (ไม่บังใบหน้าแพรวที่โฟกัสส่วนบนกลาง 50%, 28%) */
+.scene-text-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 15, 34, 0.42) 0%,
+    rgba(16, 15, 34, 0.06) 36%,
+    rgba(16, 15, 34, 0.52) 68%,
+    rgba(16, 15, 34, 0.92) 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .story-scene.layout-fullbleed .scene-text-scrim {
+    background:
+      linear-gradient(90deg, rgba(16, 15, 34, 0.86) 0%, rgba(16, 15, 34, 0.46) 44%, rgba(16, 15, 34, 0.08) 74%),
+      linear-gradient(180deg, rgba(16, 15, 34, 0.42) 0%, rgba(16, 15, 34, 0) 35%, rgba(16, 15, 34, 0.78) 100%);
+  }
+  .story-scene.layout-split .scene-text-scrim {
+    background: linear-gradient(180deg, rgba(16, 15, 34, 0.12) 0%, rgba(16, 15, 34, 0.64) 100%);
+  }
+}
+
+/* ชั้นข้อความสไตล์ Apple (วางซ้ายบนคอม / ล่างเหนือแถบรางบนมือถือ คุมไม่ให้บังจุดโฟกัสหน้าแพรว) */
+.scene-hud-layer {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 1360px;
+  height: 100%;
+  padding: calc(74px + var(--sat)) 18px calc(90px + var(--sab));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .scene-hud-layer {
+    padding: calc(78px + var(--sat)) 48px calc(94px + var(--sab));
+    justify-content: center;
+  }
+  .story-scene.layout-split .scene-hud-layer {
+    align-items: flex-start;
+  }
+  .story-scene.layout-fullbleed .scene-hud-layer {
+    justify-content: flex-end;
+    padding-bottom: calc(96px + var(--sab));
+  }
+}
+
+.scene-copy-column {
+  width: 100%;
+  max-width: 520px;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 1024px) {
+  .story-scene.layout-split .scene-copy-column {
+    max-width: 40%;
+  }
+}
+
+/* แถบ Chapter ประจำสถานี (แสดงความคืบหน้าการเปลี่ยนภาพและกดข้ามเฟรม/จังหวะได้ทันที) */
+.station-chapter-bars {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.chapter-bar-btn {
+  appearance: none;
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 6px 0 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.chapter-bar-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 245, 230, 0.24);
+  overflow: hidden;
+}
+
+.chapter-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--warm-gold), var(--accent));
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.chapter-bar-lbl {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: rgba(255, 244, 224, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapter-bar-btn.active .chapter-bar-lbl {
+  color: var(--warm-gold);
+}
+
+/* โครง Beat ข้อความ 2–3 ชุดต่อสถานี */
+.beats-viewport {
+  position: relative;
+  min-height: 168px;
+}
+
+@media (min-width: 1024px) {
+  .beats-viewport {
+    min-height: 224px;
+  }
+}
+
+.beat-item {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .story-scene.layout-split .beat-item {
+    bottom: auto;
+    top: 0;
+  }
+}
+
+.beat-item.beat-active {
+  pointer-events: auto;
+}
+
+.beat-headline {
+  font-family: var(--font-head);
+  font-size: clamp(1.35rem, 3.4vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.36;
+  letter-spacing: 0;
+  margin: 0 0 6px;
+  color: #fffaf2;
+  text-shadow: 0 4px 20px rgba(8, 7, 20, 0.72);
+  text-wrap: balance;
+}
+
+/* ข้อความเน้นคำทีละคำตามจังหวะเวลา (ตัดคำไทยด้วย Intl.Segmenter) */
+.word-reveal-para {
+  font-family: var(--font-head);
+  font-size: clamp(1.08rem, 2.3vw, 1.72rem);
+  font-weight: 600;
+  line-height: 1.54;
+  letter-spacing: 0;
+  margin: 0;
+  max-width: 38ch;
+  text-shadow: 0 3px 16px rgba(8, 7, 20, 0.72);
+}
+
+.th-word {
+  color: #fffaf2;
+  opacity: 0.24;
+  transition: opacity 0.14s linear;
+}
+
+.th-word.lit {
+  opacity: 1;
+}
+
+/* แถบโหมดแอนิเมชัน + ปุ่มขยาย Lightbox ของสถานี */
+.scene-bottom-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.mode-badge-mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(14, 13, 30, 0.66);
+  border: 1px solid rgba(255, 240, 218, 0.2);
+  color: var(--text-soft);
+}
+
+/* ============================================================================
+   รูปแบบ D: Scale-Out to Grid (ฉากแกลเลอรี 12 เดือนย่อจากภาพเต็มจอสู่กริดในเฟรมเดียว)
+   ============================================================================ */
+.scale-grid-stage {
+  background: linear-gradient(180deg, #141326 0%, #1d1836 100%);
+  flex-direction: column;
+  padding: calc(68px + var(--sat)) 14px calc(86px + var(--sab));
+}
+
+@media (min-width: 1024px) {
+  .scale-grid-stage {
+    padding: calc(72px + var(--sat)) 42px calc(92px + var(--sab));
+  }
+}
+
+.scale-grid-header {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto 10px;
+  text-align: center;
+  position: relative;
+  z-index: 4;
+}
+
+.scale-grid-viewport {
+  position: relative;
+  width: 100%;
+  max-width: 1160px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.scale-grid-matrix {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  .scale-grid-matrix {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+/* ปรับขนาดให้พอดีเฟรมเดียวบนหน้าจอความสูงน้อย (เช่น 360x640 หรือ 1280x720) */
+@media (max-height: 740px) {
+  .display-heading {
+    font-size: clamp(1.45rem, 4vw, 2.7rem);
+  }
+  .hero-super-title {
+    font-size: clamp(2.2rem, 6.8vw, 4.6rem);
+  }
+  .hero-grid {
+    gap: 14px;
+  }
+  .ticket-card {
+    padding: 13px 15px 11px;
+  }
+  .splitflap-board {
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .flap-row {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .flap-tile-3d {
+    width: 34px;
+    height: 46px;
+    font-size: 23px;
+  }
+  .flap-half span {
+    height: 46px;
+    line-height: 46px;
+  }
+  .route-svg {
+    max-height: 330px;
+  }
+  .route-svg-card {
+    padding: 12px;
+  }
+  .station-jump-chip {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+  .top-works-grid {
+    margin-top: 12px;
+    gap: 10px;
+  }
+  .work-ticket {
+    padding: 13px 15px;
+  }
+  .reel-player {
+    margin-top: 10px;
+    max-height: 54dvh;
+  }
+  .mosaic-stage {
+    margin-top: 8px;
+    padding: 10px;
+  }
+  .mosaic-tile {
+    aspect-ratio: 16 / 9;
+  }
+  .mosaic-center-plaque {
+    margin-top: 8px;
+    padding: 10px 14px;
+  }
+  .closing-grid {
+    gap: 14px;
+  }
+  .holo-showcase {
+    margin-bottom: 8px;
+  }
+  .holo-locked-box {
+    padding: 10px 12px;
+  }
+  .card-photo-picker {
+    padding: 10px;
+  }
+}
+
+.grid-tile-card {
+  appearance: none;
+  border: 1px solid rgba(248, 207, 134, 0.24);
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  background:
+    radial-gradient(circle at 76% 24%, color-mix(in srgb, var(--g-c2, #b9694c) 82%, #ffe6b2), transparent 58%),
+    linear-gradient(150deg, var(--g-c1, #262044), var(--g-c2, #b9694c));
+  color: #fffaf2;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 10px 28px rgba(4, 4, 14, 0.44), inset 0 1px 0 rgba(255, 250, 238, 0.22);
+  transition: border-color 0.22s ease, transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.grid-tile-card:hover {
+  border-color: var(--warm-gold);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(4, 4, 14, 0.6), 0 0 22px color-mix(in srgb, var(--g-c2, #f59e56) 45%, transparent);
+}
+
+.grid-tile-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.grid-tile-card.is-hero-tile {
+  border-color: rgba(248, 207, 134, 0.65);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+.grid-tile-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.grid-tile-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(180deg, rgba(14, 13, 30, 0.05) 35%, rgba(14, 13, 30, 0.84) 100%);
+}
+
+.grid-tile-month {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--warm-gold);
+}
+
+.grid-tile-title {
+  font-family: var(--font-head);
+  font-size: clamp(10.5px, 1.3vw, 13px);
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 2px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* ============================================================================
@@ -1526,6 +2341,7 @@ body {
   line-height: 1.35;
   color: var(--ticket-ink);
   margin: 0 0 6px;
+  padding-right: 54px;
 }
 
 .featured-desc {
@@ -1799,6 +2615,31 @@ body {
 .work-ticket.rank-1 .rank-chip {
   background: linear-gradient(135deg, #b85c1b, #e08d2d);
   color: #fff;
+}
+
+.work-photo-banner {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 148px;
+  border-radius: 13px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  background: #1a1632;
+  border: 1px solid rgba(94, 75, 64, 0.24);
+}
+
+.work-photo-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-height: 740px) {
+  .work-photo-banner {
+    max-height: 98px;
+    margin-bottom: 8px;
+  }
 }
 
 .work-title {
@@ -3278,7 +4119,7 @@ body.reduced-effects .window-dust-layer {
 
 .mosaic-tile {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   border-radius: 10px;
   overflow: hidden;
   background: linear-gradient(145deg, var(--mt-c1, #262044), var(--mt-c2, #b8684c));
@@ -3482,6 +4323,27 @@ body.reduced-effects .window-dust-layer {
     display: none !important;
   }
   .holo-card {
+    transform: none !important;
+  }
+  /* โหมดเฟรมเดียวเมื่อเปิด reduced-motion: เปลี่ยนฉากแบบเฟดเรียบ ไม่เลื่อน/ไม่เบลอ */
+  .train-transition-wipe,
+  .ambient-particles-canvas {
+    display: none !important;
+  }
+  .train-scene.is-entering-next,
+  .train-scene.is-entering-prev,
+  .train-scene.is-exiting-next,
+  .train-scene.is-exiting-prev {
+    transform: none !important;
+  }
+  .story-frame {
+    filter: none !important;
+    clip-path: none !important;
+  }
+  .th-word {
+    opacity: 1 !important;
+  }
+  .scale-grid-matrix {
     transform: none !important;
   }
 }

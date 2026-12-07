@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141326" />
+  <title>หน้าแอดมินจัดการรูปภาพ · แพรว BNK48 Year in Review 2026</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141326'/%3E%3Crect x='10' y='18' width='44' height='28' rx='6' fill='%23fbf4e6' stroke='%23f59e56' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f59e56'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Kanit:wght@600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css?v=sf3" />
+</head>
+<body>
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <div class="admin-brand">
+        <span class="admin-pill">ADMIN STUDIO</span>
+        <div>
+          <h1>จัดการรูปภาพขบวนรถไฟ 2026</h1>
+          <p>อัปโหลดรูปจริงของแพรว · จิ้มตั้งจุดโฟกัสใบหน้า · เห็นผลบนหน้าเว็บทันที</p>
+        </div>
+      </div>
+      <div class="admin-top-actions">
+        <a href="index.html" class="adm-btn primary">
+          <span>เปิดดูหน้าเว็บจริง</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+        <button type="button" class="adm-btn" id="exportBackupBtn">สำรอง (.json)</button>
+        <label class="adm-btn" for="importBackupInput" style="cursor:pointer;">นำเข้า Backup</label>
+        <input type="file" id="importBackupInput" accept="application/json" hidden />
+        <button type="button" class="adm-btn accent" id="exportDeployBtn">ส่งออกสำหรับ Vercel</button>
+        <button type="button" class="adm-btn danger" id="resetAllBtn">รีเซ็ตภาพตัวอย่าง</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <!-- แผงสรุปตำแหน่งใส่รูปทั้งหมดในเว็บ + สถิติพื้นที่ -->
+    <section class="overview-card">
+      <div class="overview-grid">
+        <div>
+          <span class="eyebrow">PHOTO MAP · ตำแหน่งที่ใส่รูปได้ทั้งหมดในเว็บ</span>
+          <h2>ใส่รูปได้ครบ 16 จุด (และเชื่อมไปทุกฉากอัตโนมัติ)</h2>
+          <ul class="slot-map-list">
+            <li><strong>1) หน้าแรก Hero (1 รูป)</strong> — ภาพพื้นหลังเต็มจอชานชาลาต้นทาง</li>
+            <li><strong>2) 12 สถานีรายเดือน (สถานีละ 1–4 รูป+)</strong> — ไหลต่อกันด้วย transition ในแต่ละสถานี และดึงไปใช้ใน <em>แกลเลอรี, ไฮไลต์รีล, โมเสก 24 ช่อง, Lightbox และการ์ดสรุป 1080×1920</em> อัตโนมัติ</li>
+            <li><strong>3) Top 3 งานแห่งปี (3 รูป)</strong> — ภาพประกอบบนการ์ดรางวัลอันดับ #1, #2 และ #3</li>
+          </ul>
+          <p class="storage-note">
+            รูปที่อัปโหลดในหน้านี้จะถูกบีบอัดอย่างคมชัดและบันทึกไว้ใน <strong>IndexedDB</strong> ของเบราว์เซอร์ ทำให้เปิดดูในหน้าเว็บหลักได้ทันที ·
+            หากต้องการอัปขึ้น Vercel ให้แฟนคลับทุกคนเห็นด้วย ให้กดปุ่ม <strong>“ส่งออกสำหรับ Vercel”</strong> ด้านบนเพื่อดาวน์โหลดไฟล์ <code>js/data.js</code> พร้อมรูปที่ตั้งชื่อให้ตรงอัตโนมัติ
+          </p>
+        </div>
+        <div class="stats-stack">
+          <div class="stat-tile">
+            <span class="stat-val" id="statCustomPhotos">0</span>
+            <span class="stat-lbl">รูปที่อัปโหลดเอง</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-val" id="statCustomSlots">0 / 16</span>
+            <span class="stat-lbl">จุดที่ใส่รูปจริงแล้ว</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-val" id="statStorageUsed">0 MB</span>
+            <span class="stat-lbl">พื้นที่ในเบราว์เซอร์</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- หมวดที่ 1: ภาพหน้าแรก Hero -->
+    <section class="admin-section" id="secHero">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">SLOT 01 · HERO BACKGROUND</span>
+          <h2>1. ภาพพื้นหลังหน้าแรก (ชานชาลาต้นทาง)</h2>
+        </div>
+        <a href="index.html#hero" class="mini-link">ดูหน้าแรก ↗</a>
+      </div>
+      <div id="heroSlotHost"></div>
+    </section>
+
+    <!-- หมวดที่ 2: 12 สถานีรายเดือน -->
+    <section class="admin-section" id="secStations">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">SLOTS 02–13 · 12 MONTHLY STATIONS</span>
+          <h2>2. รูปประจำ 12 สถานีรายเดือน (เพิ่มได้หลายรูปต่อสถานี)</h2>
+        </div>
+        <div class="filter-pills" id="stationFilters" role="tablist">
+          <button type="button" class="filter-pill active" data-filter="all">ทั้งหมด (12)</button>
+          <button type="button" class="filter-pill" data-filter="custom">อัปโหลดแล้ว</button>
+          <button type="button" class="filter-pill" data-filter="sample">ยังเป็นภาพตัวอย่าง</button>
+        </div>
+      </div>
+      <div class="stations-admin-grid" id="stationsGridHost"></div>
+    </section>
+
+    <!-- หมวดที่ 3: Top 3 งานแห่งปี -->
+    <section class="admin-section" id="secTopWorks">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">SLOTS 14–16 · TOP 3 WORKS OF 2026</span>
+          <h2>3. ภาพประกอบ Top 3 งานแห่งปี</h2>
+        </div>
+        <a href="index.html#top-works" class="mini-link">ดูฉาก Top 3 ↗</a>
+      </div>
+      <div class="topworks-admin-grid" id="topWorksGridHost"></div>
+    </section>
+  </main>
+
+  <!-- โมดัลส่งออกไฟล์สำหรับ Vercel -->
+  <div class="adm-modal-backdrop" id="deployModal" role="dialog" aria-modal="true" aria-labelledby="deployModalTitle">
+    <div class="adm-modal-box">
+      <div class="eyebrow">PUBLISH TO VERCEL / GITHUB</div>
+      <h3 id="deployModalTitle">ส่งออกรูปภาพและโค้ดสำหรับเผยแพร่ถาวร</h3>
+      <p class="deploy-desc">
+        รูปที่คุณอัปโหลดในหน้าแอดมินตอนนี้จะแสดงบนเครื่องของคุณทันที หากต้องการให้แฟนคลับทุกคนที่เข้าลิงก์ Vercel เห็นรูปจริงเหล่านี้ด้วย ทำตาม 2 ขั้นตอนสั้นๆ:
+      </p>
+      <ol class="deploy-steps">
+        <li>กดดาวน์โหลดรูปที่อัปโหลดเองด้านล่าง (ระบบตั้งชื่อไฟล์ให้ตรงอัตโนมัติ เช่น <code>custom-10-oct-01.jpg</code>) แล้วนำไปวางในโฟลเดอร์ <code>assets/photos/</code></li>
+        <li>กดดาวน์โหลดไฟล์ <code>data.js</code> ใหม่ แล้วนำไปวางทับ <code>js/data.js</code> จากนั้น push ขึ้น GitHub เพื่ออัปเดต Vercel</li>
+      </ol>
+      <div class="deploy-files-list" id="deployFilesList"></div>
+      <div class="adm-modal-actions">
+        <button type="button" class="adm-btn primary" id="downloadDataJsBtn">ดาวน์โหลด js/data.js</button>
+        <button type="button" class="adm-btn accent" id="downloadAllImagesBtn">ดาวน์โหลดรูปทั้งหมด</button>
+        <button type="button" class="adm-btn" id="deployModalCloseBtn">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js?v=sf3"></script>
+  <script src="js/media-store.js?v=sf3"></script>
+  <script src="js/admin.js?v=sf3"></script>
+</body>
+</html>
