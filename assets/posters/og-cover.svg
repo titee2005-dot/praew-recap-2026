@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141326"/>
+      <stop offset="55%" stop-color="#3c2249"/>
+      <stop offset="100%" stop-color="#c9684b"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="72%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#ffe5a3" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#f59e56" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#f59e56" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#sun)"/>
+  <g fill="#fff5df" opacity="0.6">
+    <circle cx="150" cy="110" r="2.5"/><circle cx="310" cy="80" r="2"/>
+    <circle cx="940" cy="95" r="2.8"/><circle cx="1070" cy="165" r="2"/>
+    <circle cx="520" cy="120" r="1.8"/><circle cx="770" cy="70" r="2.2"/>
+  </g>
+  <path d="M0 490 Q240 410 520 465 T1200 435 L1200 630 L0 630 Z" fill="#141326" opacity="0.78"/>
+  <rect x="82" y="102" width="660" height="426" rx="28" fill="#fbf4e6" fill-opacity="0.95"/>
+  <rect x="98" y="118" width="628" height="394" rx="20" fill="none" stroke="#c88a4b" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="132" y="176" fill="#7a5b48" font-family="monospace" font-size="22" font-weight="700" letter-spacing="3">SPECIAL EXPRESS · 2026</text>
+  <text x="132" y="266" fill="#221814" font-family="sans-serif" font-size="64" font-weight="800">แพรว BNK48</text>
+  <text x="132" y="334" fill="#b0472a" font-family="sans-serif" font-size="34" font-weight="700">Year in Review 2026</text>
+  <text x="132" y="392" fill="#4f3e34" font-family="sans-serif" font-size="26" font-weight="600">การเดินทางหนึ่งปีบนรถไฟ “อยากจะไปกับเธอ”</text>
+  <line x1="132" y1="436" x2="692" y2="436" stroke="#8a6c5a" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="10 8"/>
+  <text x="132" y="482" fill="#6b5446" font-family="monospace" font-size="20" font-weight="700">12 STATIONS · TICKET PASS · FAN GIFT</text>
+</svg>
